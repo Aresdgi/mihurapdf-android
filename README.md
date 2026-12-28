@@ -5,13 +5,13 @@
 <p align="center">Vista previa del lector para Android · Funciona sin conexión.</p>
 
 <p align="center">
-  <strong><a href="downloads/MihuraPDF-0.1.6.apk?raw=true">Descargar la APK para Android</a></strong><br>
+  <strong><a href="https://github.com/XMihura/MihuraPDF-Android/releases/download/v0.1.6/MihuraPDF-0.1.6.apk">Descargar la APK para Android</a></strong><br>
   <sub>v0.1.6 · 1,6 MB · Android 8.0 o posterior · <a href="downloads/SHA256SUMS">SHA-256</a></sub>
 </p>
 
 ## Instalación
 
-1. Desde el móvil o la tableta, descarga [MihuraPDF-0.1.6.apk](downloads/MihuraPDF-0.1.6.apk?raw=true).
+1. Desde el móvil o la tableta, descarga [MihuraPDF-0.1.6.apk](https://github.com/XMihura/MihuraPDF-Android/releases/download/v0.1.6/MihuraPDF-0.1.6.apk).
 2. Toca el archivo en **Descargas** y elige **Instalar**.
 3. Pulsa **Abrir**. Se cargará *Primeros pasos*, una guía de cuatro páginas. Desliza hacia la izquierda para empezar.
 
