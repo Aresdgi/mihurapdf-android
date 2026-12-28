@@ -3,10 +3,15 @@ package dev.mihura.preview.pdf
 import android.content.Context
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
+import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.core.graphics.createBitmap
 import java.io.Closeable
 import java.io.File
+import java.io.InputStream
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -42,8 +47,13 @@ class PageStore(private val context: Context) : Closeable {
         result
     }
 
-    private fun open(document: Document): OpenFile {
-        val input = asset(document.file)
+    private fun open(document: Document): OpenFile = when (document) {
+        is Document.Guide -> openDescriptor(document, asset(Document.Guide.file))
+        is Document.Edition -> openDescriptor(document, asset(Document.Edition.file))
+        is Document.UserFile -> openUserFile(document)
+    }
+
+    private fun openDescriptor(document: Document, input: ParcelFileDescriptor): OpenFile {
         // PdfRenderer takes ownership of the descriptor only if construction succeeds.
         return try {
             OpenFile(document, PdfRenderer(input))
@@ -53,10 +63,48 @@ class PageStore(private val context: Context) : Closeable {
         }
     }
 
-    private fun asset(name: String): ParcelFileDescriptor {
-        val temp = File.createTempFile("guide-", ".pdf", context.cacheDir)
+    private fun openUserFile(document: Document.UserFile): OpenFile {
+        val descriptor = try {
+            context.contentResolver.openFileDescriptor(document.uri, "r")
+        } catch (_: Exception) {
+            null
+        }
+        if (descriptor != null) {
+            if (isSeekable(descriptor)) {
+                try {
+                    return openDescriptor(document, descriptor)
+                } catch (_: Exception) {
+                    // Some providers hand out descriptors PdfRenderer cannot use
+                    // even though they look seekable. Fall through to a cache copy;
+                    // a protected or damaged PDF fails there too and is reported.
+                }
+            } else {
+                descriptor.close()
+            }
+        }
+        return openDescriptor(document, copyToCache(document.uri))
+    }
+
+    private fun isSeekable(descriptor: ParcelFileDescriptor): Boolean = try {
+        Os.lseek(descriptor.fileDescriptor, 0, OsConstants.SEEK_CUR)
+        true
+    } catch (_: ErrnoException) {
+        false
+    }
+
+    private fun asset(name: String): ParcelFileDescriptor =
+        copyToCache { context.assets.open(name) }
+
+    private fun copyToCache(uri: Uri): ParcelFileDescriptor = copyToCache {
+        checkNotNull(context.contentResolver.openInputStream(uri)) {
+            "No se ha podido abrir el documento."
+        }
+    }
+
+    private fun copyToCache(openSource: () -> InputStream): ParcelFileDescriptor {
+        val temp = File.createTempFile("document-", ".pdf", context.cacheDir)
         try {
-            context.assets.open(name).use { source ->
+            openSource().use { source ->
                 temp.outputStream().use { source.copyTo(it) }
             }
             return ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)

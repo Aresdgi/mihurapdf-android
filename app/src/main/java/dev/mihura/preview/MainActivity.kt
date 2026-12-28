@@ -1,6 +1,8 @@
 package dev.mihura.preview
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -15,6 +17,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -35,20 +38,38 @@ import dev.mihura.preview.ui.Ink
 import dev.mihura.preview.ui.Paper
 
 class MainActivity : ComponentActivity() {
+    // A PDF handed over by another app ("open with"), plus a counter so
+    // opening the same file twice still triggers the effect again.
+    private val incoming: MutableState<Pair<Uri, Int>?> = mutableStateOf(null)
+    private var incomingCount = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleIntent(intent)
         val lightPage = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
         enableEdgeToEdge(statusBarStyle = lightPage, navigationBarStyle = lightPage)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Ink, background = Paper, surface = Paper)) {
-                ReaderApp()
+                ReaderApp(incoming.value)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW) {
+            intent.data?.let { incoming.value = it to ++incomingCount }
         }
     }
 }
 
 @Composable
-private fun ReaderApp(model: ReaderModel = viewModel()) {
+private fun ReaderApp(incoming: Pair<Uri, Int>?, model: ReaderModel = viewModel()) {
     val context = LocalContext.current
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val resumed = lifecycle == Lifecycle.State.RESUMED
@@ -56,6 +77,13 @@ private fun ReaderApp(model: ReaderModel = viewModel()) {
     val audio = remember { OpeningSound(context.applicationContext) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) model.saveEdition(uri)
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) model.openExternal(uri)
+    }
+
+    LaunchedEffect(incoming) {
+        incoming?.let { (uri, _) -> model.openExternal(uri) }
     }
 
     LaunchedEffect(model.message) {
@@ -70,6 +98,7 @@ private fun ReaderApp(model: ReaderModel = viewModel()) {
             ReaderScreen(
                 model,
                 save = { save.launch("Diploma-${context.getString(R.string.app_name)}.pdf") },
+                openPdf = { open.launch(arrayOf("application/pdf")) },
             )
         }
         if (playing) key(model.run) {

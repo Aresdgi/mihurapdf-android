@@ -27,12 +27,13 @@ Si Android pide permiso para instalar desde tu navegador o gestor de archivos, c
 
 ## Lectura
 
+- **Abrir** te deja elegir un PDF de tu dispositivo. También puedes abrirlo desde otra aplicación con «Abrir con» y MihuraPDF recuerda el último documento y la página.
 - **Índice** te lleva a cada sección de la guía.
 - **Desliza** con la página completa o usa las flechas. Toca el número de página para saltar a otra.
 - **Toca dos veces** para ampliar una zona. Arrastra para recorrerla y vuelve a tocar dos veces para ver la página entera.
 - **Pellizca** para ajustar el zoom. Toca el porcentaje para volver al tamaño inicial.
 
-Esta versión de prueba incluye los documentos de muestra. No accede a los archivos de tu dispositivo ni necesita cuenta o conexión a Internet.
+Esta versión de prueba incluye los documentos de muestra y abre los PDF que elijas de tu dispositivo. No necesita cuenta ni conexión a Internet. Los PDF protegidos con contraseña no se pueden abrir.
 
 ## Desarrollo
 

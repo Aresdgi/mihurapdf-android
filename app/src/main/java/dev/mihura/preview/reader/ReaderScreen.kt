@@ -63,7 +63,7 @@ import dev.mihura.preview.ui.ToolButton
 import kotlin.math.roundToInt
 
 @Composable
-fun ReaderScreen(model: ReaderModel, save: () -> Unit) {
+fun ReaderScreen(model: ReaderModel, save: () -> Unit, openPdf: () -> Unit) {
     val page = model.page
     val view = remember(page) { Viewport() }
     BackHandler(page != null && (view.scale > 1f || page.document != Document.Guide)) {
@@ -72,14 +72,17 @@ fun ReaderScreen(model: ReaderModel, save: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper).safeDrawingPadding()) {
         val short = maxHeight < 500.dp
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Toolbar(model, save, short)
+            Toolbar(model, save, openPdf, short)
             HorizontalDivider(color = Hairline)
             Box(Modifier.weight(1f).fillMaxWidth().background(Desk), contentAlignment = Alignment.Center) {
                 if (page != null) PaperView(page, view, Modifier.fillMaxSize(), model::turnTo)
                 if (model.busy) {
                     CircularProgressIndicator(Modifier.size(28.dp), color = Ink, strokeWidth = 2.dp)
                 } else if (page == null) {
-                    Action("Volver a abrir la guía", Glyph.Replay) { model.returnToGuide() }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Action("Abrir PDF", Glyph.Page, click = openPdf)
+                        Action("Volver a abrir la guía", Glyph.Replay) { model.returnToGuide() }
+                    }
                 }
             }
             if (page != null) {
@@ -93,7 +96,7 @@ fun ReaderScreen(model: ReaderModel, save: () -> Unit) {
 }
 
 @Composable
-private fun Toolbar(model: ReaderModel, save: () -> Unit, short: Boolean) {
+private fun Toolbar(model: ReaderModel, save: () -> Unit, openPdf: () -> Unit, short: Boolean) {
     val page = model.page
     val edition = page?.document == Document.Edition
     Row(
@@ -115,9 +118,10 @@ private fun Toolbar(model: ReaderModel, save: () -> Unit, short: Boolean) {
             Text(page?.title ?: "Abriendo…", fontSize = 13.sp, color = Grey, lineHeight = 18.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        Action("Abrir", Glyph.Page, compact = true, click = openPdf)
         if (edition) {
             Action("Guardar", Glyph.Save, compact = true, click = save)
-        } else if (page != null) {
+        } else if (page != null && page.document == Document.Guide) {
             GuideIndex(page.index, model::turnTo)
         }
     }

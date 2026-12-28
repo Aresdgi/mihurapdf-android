@@ -27,7 +27,7 @@ class ReaderTest {
         ui.onNodeWithText("MihuraPDF").assertIsDisplayed()
         ui.onNodeWithContentDescription("Primeros pasos.pdf, página $number de 4").assertIsDisplayed()
         ui.onNodeWithText("Ver mi diploma").assertDoesNotExist()
-        ui.onNodeWithText("Abrir").assertDoesNotExist()
+        ui.onNodeWithText("Abrir").assertIsDisplayed()
         ui.onNodeWithContentDescription("Silenciar").assertDoesNotExist()
         ui.onNodeWithContentDescription("Activar sonido").assertDoesNotExist()
     }
@@ -56,7 +56,7 @@ class ReaderTest {
     @Test fun indexOnlyNavigatesTheGuide() {
         checkGuidePage(1)
         ui.onNodeWithText("Índice").performClick()
-        ui.onNodeWithText("Abrir PDF").assertDoesNotExist()
+        ui.onNodeWithText("Abrir").assertIsDisplayed()
         ui.onNodeWithText("Repetir el estreno").assertDoesNotExist()
         ui.onNodeWithText("Mi diploma").assertDoesNotExist()
         ui.onNodeWithText("La letra pequeña").performClick()

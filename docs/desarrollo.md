@@ -21,7 +21,7 @@ La compilación local usa la clave de depuración de Android. Si ya instalaste l
 ./gradlew connectedDebugAndroidTest
 ```
 
-El segundo comando requiere un emulador o un dispositivo de pruebas con Android 8.0 o posterior. Las pruebas de interfaz cubren la navegación por la guía, el índice, el zoom y la vuelta al documento.
+El segundo comando requiere un emulador o un dispositivo de pruebas con Android 8.0 o posterior. Las pruebas de interfaz cubren la navegación por la guía, el índice, el zoom, el botón «Abrir» y la vuelta al documento.
 
 ## Estructura
 
@@ -36,7 +36,7 @@ Los PDF incluidos ya están en [assets](../app/src/main/assets). Si vas a modifi
 
 ## Límites de esta versión
 
-El lector procesa una página cada vez, con un máximo de cuatro millones de píxeles por imagen. La vista previa trabaja solo con los PDF incluidos en la APK. No registra un selector de archivos de entrada ni se ofrece como destino para abrir documentos de otras aplicaciones.
+El lector procesa una página cada vez, con un máximo de cuatro millones de píxeles por imagen. Además de los PDF incluidos en la APK, abre PDF del dispositivo con el botón «Abrir» (selector de archivos del sistema) y se ofrece como destino en «Abrir con» de otras aplicaciones. Recuerda el último documento abierto desde el selector y la página por la que iba. Los PDF protegidos con contraseña no se pueden abrir: `PdfRenderer` no admite contraseña y la aplicación muestra un aviso.
 
 Puedes comprobar la descarga desde el directorio raíz en Linux.
 
