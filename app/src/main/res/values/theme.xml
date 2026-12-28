@@ -1,0 +1,12 @@
+<resources>
+    <color name="sun">#FFDC45</color>
+    <color name="ink">#191914</color>
+    <color name="paper">#FFFEF8</color>
+    <string name="app_name">MihuraPDF</string>
+    <style name="Theme.MihuraPDF" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
