@@ -2,7 +2,7 @@
   <img src="assets/icon.svg" width="88" height="88" alt="">
 </p>
 <h1 align="center">MihuraPDF</h1>
-<p align="center">Vista previa del lector para Android · Funciona sin conexión.</p>
+<p align="center">Preview del mejor lector de PDF para Android.</p>
 
 <p align="center">
   <strong><a href="https://github.com/XMihura/MihuraPDF-Android/releases/download/v0.1.6/MihuraPDF-0.1.6.apk">Descargar la APK para Android</a></strong><br>
